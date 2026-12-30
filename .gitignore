@@ -1,9 +1,15 @@
+# Rust build artifacts
+target/
+**/target/
+
+# Release binaries & offline installers (publish via GitHub Releases)
+dist/
 *.exe
-*.dll
-*.zip
-*.7z
-*.rar
-*.pyc
+*.pdb
+
+# Temporary test profiles & OS junk
+.tmp-*/
 __pycache__/
-native-source/build/
-native-source/package-dist/
+*.pyc
+.DS_Store
+Thumbs.db

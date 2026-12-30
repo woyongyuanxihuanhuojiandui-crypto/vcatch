@@ -1,5 +1,5 @@
-const CHANNEL = "freevdh-playback-session";
-const STORAGE_KEY = "freevdhPlaybackSession";
+const CHANNEL = "vcatch-playback-session";
+const STORAGE_KEY = "vcatchPlaybackSession";
 let transition = Promise.resolve();
 
 const readSession = async () => (await chrome.storage.session.get(STORAGE_KEY))[STORAGE_KEY];
@@ -12,7 +12,7 @@ const command = (session, action, state) => chrome.tabs.sendMessage(
   session.tabId,
   { channel: CHANNEL, action, mediaId: session.mediaId, state },
   { frameId: session.frameId },
-);
+).catch(() => {});
 const broadcast = session => new Promise(resolve => chrome.runtime.sendMessage(
   { channel: CHANNEL, event: "state", session },
   () => {
@@ -24,6 +24,7 @@ const broadcast = session => new Promise(resolve => chrome.runtime.sendMessage(
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.channel !== CHANNEL) return;
   if (message.event === "identify") {
+    if (sender.tab?.id == null) return;
     readSession().then(session => chrome.tabs.sendMessage(
       sender.tab.id,
       {
@@ -33,7 +34,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
         session,
       },
       { frameId: sender.frameId ?? 0 },
-    ));
+    )).catch(() => {});
     return;
   }
   if (sender.tab?.id == null) return;
@@ -51,7 +52,6 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const next = { ...source, pip: false };
       await writeSession(next);
       if (current) await command(current, "stop");
-      if (current && message.state?.paused === false) await command(next, "resume", message.state);
       await broadcast(next);
       return;
     }
@@ -62,7 +62,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       await writeSession(next);
       await broadcast(next);
     }
-  });
+  }).catch(() => {});
   transition.then(() => respond({ ok: true }));
   return true;
 });

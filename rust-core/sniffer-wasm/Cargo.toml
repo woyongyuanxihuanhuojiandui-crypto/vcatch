@@ -1,0 +1,22 @@
+[package]
+name = "vcatch-sniffer-wasm"
+version = "2.0.0"
+edition = "2021"
+
+[workspace]
+
+[lib]
+name = "vcatch_sniffer_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
